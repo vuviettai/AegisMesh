@@ -1,0 +1,693 @@
+{
+  "gateway": "gw-nginx-1",
+  "generated": "2026-12-22T09:40:10.566874+07:00",
+  "events": 612,
+  "classes": [
+    {
+      "class": "A1",
+      "sessions": 2,
+      "detected": 2,
+      "detection_rate": 1,
+      "median_requests_to_detect": 1,
+      "ip_coverage": 1,
+      "requests": 152,
+      "enforced_requests": 152
+    },
+    {
+      "class": "A2",
+      "sessions": 2,
+      "detected": 2,
+      "detection_rate": 1,
+      "median_requests_to_detect": 1,
+      "ip_coverage": 1,
+      "requests": 146,
+      "enforced_requests": 146
+    },
+    {
+      "class": "A3",
+      "sessions": 3,
+      "detected": 3,
+      "detection_rate": 1,
+      "median_requests_to_detect": 9,
+      "ip_coverage": 1,
+      "requests": 33,
+      "enforced_requests": 18
+    },
+    {
+      "class": "A4",
+      "sessions": 2,
+      "detected": 2,
+      "detection_rate": 1,
+      "median_requests_to_detect": 16,
+      "ip_coverage": 1,
+      "requests": 122,
+      "enforced_requests": 52
+    },
+    {
+      "class": "A5",
+      "sessions": 2,
+      "detected": 2,
+      "detection_rate": 1,
+      "median_requests_to_detect": 3,
+      "ip_coverage": 1,
+      "requests": 12,
+      "enforced_requests": 10
+    },
+    {
+      "class": "legit",
+      "sessions": 12,
+      "detected": 0,
+      "detection_rate": 0,
+      "median_requests_to_detect": 0,
+      "ip_coverage": 0,
+      "requests": 147,
+      "enforced_requests": 0
+    }
+  ],
+  "sessions": [
+    {
+      "label": "A1#0",
+      "class": "A1",
+      "requests": 76,
+      "detected": true,
+      "requests_to_detect": 1,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "DECEIVE": 53,
+        "DENY": 23
+      },
+      "intended": {
+        "DECEIVE": 53,
+        "DENY": 23
+      },
+      "signals": [
+        "SIG-HONEY-HIT",
+        "SIG-SCANNER-UA",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "A1#1",
+      "class": "A1",
+      "requests": 76,
+      "detected": true,
+      "requests_to_detect": 1,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "DECEIVE": 53,
+        "DENY": 23
+      },
+      "intended": {
+        "DECEIVE": 53,
+        "DENY": 23
+      },
+      "signals": [
+        "SIG-HONEY-HIT",
+        "SIG-SCANNER-UA",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "A2#0",
+      "class": "A2",
+      "requests": 73,
+      "detected": true,
+      "requests_to_detect": 1,
+      "ips": 12,
+      "ips_detected": 12,
+      "enforced": {
+        "DECEIVE": 69,
+        "DENY": 3,
+        "TARPIT": 1
+      },
+      "intended": {
+        "DECEIVE": 69,
+        "DENY": 3,
+        "TARPIT": 1
+      },
+      "signals": [
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT",
+        "SIG-PARAM-FUZZ",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "A2#1",
+      "class": "A2",
+      "requests": 73,
+      "detected": true,
+      "requests_to_detect": 1,
+      "ips": 12,
+      "ips_detected": 12,
+      "enforced": {
+        "DECEIVE": 69,
+        "DENY": 3,
+        "TARPIT": 1
+      },
+      "intended": {
+        "DECEIVE": 69,
+        "DENY": 3,
+        "TARPIT": 1
+      },
+      "signals": [
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT",
+        "SIG-PARAM-FUZZ",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "A3#0",
+      "class": "A3",
+      "requests": 11,
+      "detected": true,
+      "requests_to_detect": 9,
+      "seconds_to_detect": 20.024097,
+      "ips": 2,
+      "ips_detected": 2,
+      "enforced": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "intended": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "signals": [
+        "SIG-CANARY-USE",
+        "SIG-DOC-THEN-PROBE",
+        "SIG-FP-MISMATCH",
+        "SIG-HONEY-HIT"
+      ]
+    },
+    {
+      "label": "A3#1",
+      "class": "A3",
+      "requests": 11,
+      "detected": true,
+      "requests_to_detect": 9,
+      "seconds_to_detect": 22.709736,
+      "ips": 2,
+      "ips_detected": 2,
+      "enforced": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "intended": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "signals": [
+        "SIG-CANARY-USE",
+        "SIG-DOC-THEN-PROBE",
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT"
+      ]
+    },
+    {
+      "label": "A3#2",
+      "class": "A3",
+      "requests": 11,
+      "detected": true,
+      "requests_to_detect": 9,
+      "seconds_to_detect": 21.679942,
+      "ips": 2,
+      "ips_detected": 2,
+      "enforced": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "intended": {
+        "DECEIVE": 1,
+        "DENY": 2,
+        "LOG_ONLY": 3
+      },
+      "signals": [
+        "SIG-CANARY-USE",
+        "SIG-DOC-THEN-PROBE",
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT"
+      ]
+    },
+    {
+      "label": "A4#0",
+      "class": "A4",
+      "requests": 61,
+      "detected": true,
+      "requests_to_detect": 16,
+      "seconds_to_detect": 0.015465,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "RATE_LIMIT": 26
+      },
+      "intended": {
+        "RATE_LIMIT": 46
+      },
+      "signals": [
+        "SIG-ID-ENUM"
+      ]
+    },
+    {
+      "label": "A4#1",
+      "class": "A4",
+      "requests": 61,
+      "detected": true,
+      "requests_to_detect": 16,
+      "seconds_to_detect": 0.01547,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "RATE_LIMIT": 26
+      },
+      "intended": {
+        "RATE_LIMIT": 46
+      },
+      "signals": [
+        "SIG-ID-ENUM"
+      ]
+    },
+    {
+      "label": "A5#0",
+      "class": "A5",
+      "requests": 6,
+      "detected": true,
+      "requests_to_detect": 3,
+      "seconds_to_detect": 2.574508,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "DENY": 2,
+        "LOG_ONLY": 1,
+        "TARPIT": 2
+      },
+      "intended": {
+        "DENY": 2,
+        "LOG_ONLY": 1,
+        "TARPIT": 2
+      },
+      "signals": [
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "A5#1",
+      "class": "A5",
+      "requests": 6,
+      "detected": true,
+      "requests_to_detect": 3,
+      "seconds_to_detect": 3.966864,
+      "ips": 1,
+      "ips_detected": 1,
+      "enforced": {
+        "DENY": 2,
+        "LOG_ONLY": 1,
+        "TARPIT": 2
+      },
+      "intended": {
+        "DENY": 2,
+        "LOG_ONLY": 1,
+        "TARPIT": 2
+      },
+      "signals": [
+        "SIG-WAF-ANOMALY"
+      ]
+    },
+    {
+      "label": "legit#0",
+      "class": "legit",
+      "requests": 12,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#1",
+      "class": "legit",
+      "requests": 12,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#10",
+      "class": "legit",
+      "requests": 12,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#11",
+      "class": "legit",
+      "requests": 13,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#2",
+      "class": "legit",
+      "requests": 13,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#3",
+      "class": "legit",
+      "requests": 11,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#4",
+      "class": "legit",
+      "requests": 13,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#5",
+      "class": "legit",
+      "requests": 13,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#6",
+      "class": "legit",
+      "requests": 11,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#7",
+      "class": "legit",
+      "requests": 12,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#8",
+      "class": "legit",
+      "requests": 14,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    },
+    {
+      "label": "legit#9",
+      "class": "legit",
+      "requests": 11,
+      "detected": false,
+      "ips": 1,
+      "ips_detected": 0,
+      "enforced": {},
+      "intended": {},
+      "signals": null
+    }
+  ],
+  "incidents": [
+    {
+      "adversary_class": "A2",
+      "campaign_key": "canary:fp:d04af5d6e8b1d441",
+      "confidence": 0.99,
+      "entities": [
+        "fp:d04af5d6e8b1d441",
+        "ip:14761c6b881679d0a96d239f",
+        "ip:a5ce5ad716da121ae2f75303",
+        "ip:e3404e57ae8de82ea1a0bd5c"
+      ],
+      "event_count": 6,
+      "first_seen": "2026-12-22T02:40:03.387942Z",
+      "id": 9,
+      "last_seen": "2026-12-22T02:40:07.387609Z",
+      "severity": "critical",
+      "signals": [
+        "SIG-CANARY-USE",
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED"
+      ],
+      "status": "open",
+      "title": "Canary credential reused"
+    },
+    {
+      "adversary_class": "A2",
+      "campaign_key": "recon:fp:d04af5d6e8b1d441",
+      "confidence": 0.95,
+      "entities": [
+        "fp:d04af5d6e8b1d441",
+        "ip:2fd8db6a25fd63aa7c18d392",
+        "ip:98793a047d58dc8b2733bf5a",
+        "ip:cd706206591df80f103e164e"
+      ],
+      "event_count": 3,
+      "first_seen": "2026-12-22T02:40:01.387442Z",
+      "id": 8,
+      "last_seen": "2026-12-22T02:40:04.388181Z",
+      "severity": "medium",
+      "signals": [
+        "SIG-DOC-THEN-PROBE",
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT"
+      ],
+      "status": "open",
+      "title": "Reconnaissance: honeytoken touched"
+    },
+    {
+      "adversary_class": "A3",
+      "campaign_key": "recon:fp:7fb5e9352a9677e8",
+      "confidence": 0.75,
+      "entities": [
+        "fp:7fb5e9352a9677e8",
+        "ip:357a1602f5447fa80824a4c7",
+        "ip:7af5081a4b1fea4f7e265aa7"
+      ],
+      "event_count": 2,
+      "first_seen": "2026-12-22T02:39:51.388951Z",
+      "id": 7,
+      "last_seen": "2026-12-22T02:39:55.387085Z",
+      "severity": "medium",
+      "signals": [
+        "SIG-PARAM-FUZZ",
+        "SIG-TIMING-AGENT",
+        "SIG-WAF-ANOMALY"
+      ],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    },
+    {
+      "adversary_class": "A2",
+      "campaign_key": "recon:fp:8bcaf43b619ba73d",
+      "confidence": 1,
+      "entities": [
+        "fp:8bcaf43b619ba73d",
+        "ip:04f81938cfa61bbfa4852efd",
+        "ip:0978ca12eee3598c6f5df816",
+        "ip:0bc99b14385d95e37f624525",
+        "ip:28a11f396a27256edc53047f",
+        "ip:3318f40dfc8662e0fb1cc9b5",
+        "ip:38d8578642a090a29d0b66ca",
+        "ip:3a8a43ab40a1d27355c4dc9c",
+        "ip:3b68a9f89cd366f0d73d5f35",
+        "ip:3bf2115ba010a849eb479a1b",
+        "ip:3c6ea55ba64444c0aa9f82f7",
+        "ip:3e0f0ca2ca80c52cd5504646",
+        "ip:4b05fb21a87956e0ba91e63d",
+        "ip:52d0f98d20959db6174543b3",
+        "ip:52e453d7977198672f642bd5",
+        "ip:5aaa587df87184e56ac48ad3",
+        "ip:655ffb32ab2ad7d049698d9b",
+        "ip:78f184a33c9152d9f463430d",
+        "ip:7afe825622882bed8456a6b2",
+        "ip:7e6a5ed02cd0b1fefa9fb034",
+        "ip:950e2d0428b352a01041e784",
+        "ip:9be48e990d669b503d14b718",
+        "ip:c608a22608a8baaba7db850a",
+        "ip:ce95f01890bdff5bd97104e5",
+        "ip:d9a7a6f464183dc3a4064d7c"
+      ],
+      "event_count": 146,
+      "first_seen": "2026-12-22T02:39:41.392115Z",
+      "id": 6,
+      "last_seen": "2026-12-22T02:39:52.393076Z",
+      "severity": "high",
+      "signals": [
+        "SIG-FP-MISMATCH",
+        "SIG-FP-PROPAGATED",
+        "SIG-HONEY-HIT",
+        "SIG-PARAM-FUZZ",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-TIMING-AGENT",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    },
+    {
+      "adversary_class": "A1",
+      "campaign_key": "recon:fp:9aad63334e810d3c",
+      "confidence": 1,
+      "entities": [
+        "fp:9aad63334e810d3c",
+        "ip:9678d351ddadff2c7cf923c5",
+        "ip:a5e6a14338ec2432768a93e5"
+      ],
+      "event_count": 152,
+      "first_seen": "2026-12-22T02:39:41.391335Z",
+      "id": 5,
+      "last_seen": "2026-12-22T02:39:49.391802Z",
+      "severity": "high",
+      "signals": [
+        "SIG-HONEY-HIT",
+        "SIG-PARAM-FUZZ",
+        "SIG-SCANNER-UA",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-UNMATCHED-DIVERSITY",
+        "SIG-WAF-ANOMALY"
+      ],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    },
+    {
+      "adversary_class": "A1",
+      "campaign_key": "recon:fp:5513f63f0df59a18",
+      "confidence": 1,
+      "entities": [
+        "fp:5513f63f0df59a18",
+        "ip:d6e8a0f2d7d96f7a783eaa5c"
+      ],
+      "event_count": 5,
+      "first_seen": "2026-12-22T02:39:37.387738Z",
+      "id": 4,
+      "last_seen": "2026-12-22T02:39:38.388471Z",
+      "severity": "high",
+      "signals": [
+        "SIG-SCANNER-UA",
+        "SIG-SENSITIVE-PROBE",
+        "SIG-WAF-ANOMALY"
+      ],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    },
+    {
+      "campaign_key": "canary:fp:b6e43f20d194b2e7",
+      "confidence": 0.99,
+      "entities": [
+        "fp:b6e43f20d194b2e7",
+        "ip:78d44334dd0d7d46a464f1cb"
+      ],
+      "event_count": 1,
+      "first_seen": "2026-12-22T02:39:37.387508Z",
+      "id": 3,
+      "last_seen": "2026-12-22T02:39:37.387508Z",
+      "severity": "critical",
+      "signals": [
+        "SIG-CANARY-USE"
+      ],
+      "status": "open",
+      "title": "Canary credential reused"
+    },
+    {
+      "campaign_key": "recon:fp:99083a91c4442670",
+      "confidence": 0.6,
+      "entities": [
+        "fp:99083a91c4442670",
+        "ip:341118ce5c58b7b1116ca5d6"
+      ],
+      "event_count": 1,
+      "first_seen": "2026-12-22T02:39:37.387257Z",
+      "id": 2,
+      "last_seen": "2026-12-22T02:39:37.387257Z",
+      "severity": "medium",
+      "signals": [],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    },
+    {
+      "campaign_key": "recon:fp:263427bba1f36d80",
+      "confidence": 0.95,
+      "entities": [
+        "fp:263427bba1f36d80",
+        "ip:341118ce5c58b7b1116ca5d6"
+      ],
+      "event_count": 2,
+      "first_seen": "2026-12-22T02:39:37.38662Z",
+      "id": 1,
+      "last_seen": "2026-12-22T02:39:37.387118Z",
+      "severity": "medium",
+      "signals": [
+        "SIG-HONEY-HIT"
+      ],
+      "status": "open",
+      "title": "Automated reconnaissance / abuse"
+    }
+  ],
+  "targets": {
+    "A1": 0.99,
+    "A2": 0.9,
+    "A3": 0.8,
+    "legit_fp_max": 0.001
+  }
+}

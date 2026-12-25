@@ -1,0 +1,19 @@
+{
+	order aegismesh before reverse_proxy
+	admin localhost:2019
+}
+
+:8081 {
+	aegismesh {
+		control_plane {$AEGIS_CONTROL_PLANE:http://127.0.0.1:8480}
+		gateway_id    gw-caddy-1
+		app_id        demo-portal
+		token         {$AEGIS_GATEWAY_TOKEN}
+		public_key    {$AEGIS_PUBLIC_KEY}
+		cache_file    {$AEGIS_CACHE_FILE:/tmp/aegis-caddy-snapshot.json}
+		waf           on
+		fail_mode     open
+		lab_mode
+	}
+	reverse_proxy {$AEGIS_UPSTREAM:127.0.0.1:9000}
+}

@@ -1,0 +1,26 @@
+# Signal catalog v1 (architecture §5.2). Weights are defaults; policies may
+# override via spec.signal_weights. "where": node = computed synchronously at
+# the gateway; detector = windowed in the behavior detector.
+version: 1
+signals:
+  - { id: SIG-HONEY-HIT,           window: instant, entities: [ip, fp*, session], weight: 60,  where: node }
+  - { id: SIG-CANARY-USE,          window: instant, entities: [ip, fp*, session], weight: 100, where: node, incident: critical }
+  - { id: SIG-SENSITIVE-PROBE,     window: 5m,      entities: [ip, fp*],          weight: 15,  cap: 45, dedup: path, where: node }
+  - { id: SIG-404-BURST,           window: 1m,      entities: [ip, session],      weight: 20,  where: [node, detector] }
+  - { id: SIG-UNMATCHED-DIVERSITY, window: 5m,      entities: [ip, fp*],          weight: 10,  steps: [5, 10, 20, 40], where: detector }
+  - { id: SIG-PARAM-FUZZ,          window: 5m,      entities: [ip, session],      weight: 25,  where: detector }
+  - { id: SIG-ERROR-HARVEST,       window: 5m,      entities: [ip, session],      weight: 15,  where: detector }
+  - { id: SIG-DOC-THEN-PROBE,      window: 10m,     entities: [session, ip],      weight: 20,  where: detector, adversary: A3 }
+  - { id: SIG-HIDDEN-LINK,         window: instant, entities: [session, ip],      weight: 40,  where: node, adversary: A3 }
+  - { id: SIG-FP-MISMATCH,         window: session, entities: [ip, fp],           weight: 15,  where: node }
+  - { id: SIG-TIMING-AGENT,        window: 10m,     entities: [session, ip],      weight: 10,  where: detector, adversary: A3 }
+  - { id: SIG-ID-ENUM,             window: 10m,     entities: [subject, ip],      weight: 25,  where: [node, detector], adversary: A4 }
+  - { id: SIG-VOLUME-EGRESS,       window: 15m,     entities: [session, subject], weight: 20,  where: detector }
+  - { id: SIG-TI-MATCH,            window: expiry,  entities: [ip, asn],          weight: 20,  where: detector, status: planned }
+  - { id: SIG-REPUTATION-HOSTING,  window: session, entities: [ip],               weight: 5,   where: node, status: planned }
+  # Extensions beyond §5.2
+  - { id: SIG-SCANNER-UA,          window: 1h,      entities: [ip, fp],           weight: 30,  where: node, adversary: A1 }
+  - { id: SIG-WAF-ANOMALY,         window: 5m,      entities: [ip, fp*, session], weight: 20,  cap: 60, dedup: path+rule-family, where: node }
+  - { id: SIG-FP-PROPAGATED,       window: 30m,     entities: [fp],               floor: 60,   where: detector, adversary: A2,
+      rule: "fp high-risk (>=40) on >=3 IPs and >=50% of the fp's live IPs" }
+# fp* = only tooling fingerprints (library/scanner/headless/empty UA or UA/header mismatch) that are not common in the node baseline (ADR-014).

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Decision Feed batch v1.1 (§2.2). Signature = Ed25519 over JSON of `entries`.",
+  "type": "object",
+  "required": ["feed_version", "entries", "key_id", "signature"],
+  "properties": {
+    "feed_version": { "type": "string" },
+    "key_id": { "type": "string" },
+    "signature": { "type": "string", "contentEncoding": "base64" },
+    "entries": { "type": "array", "items": {
+      "type": "object",
+      "required": ["seq", "id", "kind", "entity_key", "ttl_seconds", "reason_code", "source", "tier", "issued_at", "expires_at"],
+      "properties": {
+        "seq": { "type": "integer" }, "id": { "type": "string" },
+        "kind": { "enum": ["decision", "risk", "revoke"] },
+        "entity_key": { "type": "string", "pattern": "^(ip|subnet|fp|session|subject|apikey|asn):" },
+        "action": { "enum": ["ALLOW", "DENY", "RATE_LIMIT", "CHALLENGE", "LOG_ONLY", "TARPIT", "DECEIVE"] },
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "signals": { "type": "array", "items": { "type": "string" } },
+        "ttl_seconds": { "type": "integer", "minimum": 1, "maximum": 604800 },
+        "reason_code": { "type": "string" },
+        "source": { "enum": ["behavior-detector", "deception", "incident-response", "admin", "ai-orchestrator"] },
+        "tier": { "enum": ["T0", "T1", "T2"] },
+        "issued_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "revokes_id": { "type": "string" }
+      }
+    } }
+  }
+}

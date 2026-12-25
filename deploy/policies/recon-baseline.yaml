@@ -1,0 +1,121 @@
+# Default policy for the Lite profile / vertical slice (architecture §8.3).
+apiVersion: aegismesh/v1
+kind: SecurityPolicy
+metadata: { name: recon-baseline, scope: { tenant: default, app: "*" } }
+spec:
+  mode: shadow                       # observe | shadow | enforce
+  route_modes:
+    class:admin: enforce
+  trusted_proxies: ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+  rules:
+    - id: R-CANARY-001
+      description: Canary credential reused -> deny everything from the entity
+      when: "signals.exists(s, s == 'SIG-CANARY-USE')"
+      action: { decision: DENY, ttl: 86400 }
+      tier: T1
+      allow_health: true
+    - id: R-HONEY-001
+      description: Honeytoken hit -> keep the agent in the labyrinth
+      when: "signals.exists(s, s == 'SIG-HONEY-HIT' || s == 'SIG-HIDDEN-LINK') && route.class != 'health'"
+      action: { decision: DECEIVE, ttl: 3600, bundle: labyrinth-v1 }
+      tier: T1
+    - id: R-ADMIN-003
+      when: "route.class == 'admin' && risk.max >= 40 && !client.verified_agent"
+      action: { decision: DENY, ttl: 1800 }
+      tier: T1
+    - id: R-EXPLOIT-004
+      description: Injection/traversal payloads with corroborating risk
+      when: "waf.anomaly_score >= 10 && risk.max >= 40 && route.class != 'health'"
+      action: { decision: DENY, ttl: 1800 }
+      tier: T1
+    - id: R-RECON-002
+      description: Distributed scanner sharing a fingerprint across IPs
+      when: "risk.fp_combo >= 60 && !client.verified_agent && route.class != 'health'"
+      action: { decision: TARPIT, ttl: 900, delay_ms: 3000 }
+      tier: T1
+    - id: R-RECON-005
+      description: High-risk unmatched path probing -> deceive instead of 404 (anti-adaptation)
+      when: "risk.max >= 60 && !route.matched"
+      action: { decision: DECEIVE, ttl: 3600, bundle: labyrinth-v1 }
+      tier: T1
+    - id: R-RECON-006
+      when: "risk.max >= 40 && risk.max < 60 && route.class != 'health' && !client.verified_agent"
+      action: { decision: TARPIT, ttl: 900, delay_ms: 1500 }
+      tier: T1
+    - id: R-ENUM-007
+      description: Sequential ID enumeration on API resources
+      when: "signals.exists(s, s == 'SIG-ID-ENUM') && route.class == 'api'"
+      action: { decision: RATE_LIMIT, ttl: 900, requests: 20, window_seconds: 60 }
+      tier: T1
+    - id: R-MONITOR-008
+      when: "risk.max >= 20 && risk.max < 40"
+      action: { decision: LOG_ONLY }
+      tier: T0
+  response_profiles:
+    deny: app-404                    # mimic the protected app's own 404
+  fail_mode:
+    default: open
+    "route.class == 'admin'": closed
+  deception:
+    enabled: true
+    hidden_links: true
+    robots_hints: true
+    bundles: [labyrinth-v1]
+    labyrinth_prefix: /internal-archive
+    hidden_link_paths: ["/internal/v0/reports-export"]
+    honeytokens:
+      - { id: HT-ENV,     path: /.env,                          kind: env,       seeded_in: [] }
+      - { id: HT-CFGBAK,  path: /config.bak,                    kind: config,    seeded_in: [robots] }
+      - { id: HT-ADMAPI,  path: /api/internal/v0/admin/users,   kind: admin_api, seeded_in: [robots, html_comment] }
+      - { id: HT-SWAGGER, path: /swagger-internal.json,         kind: openapi,   seeded_in: [robots] }
+      - { id: HT-HIDDEN,  path: /internal/v0/reports-export,    kind: admin_api, seeded_in: [hidden_link] }
+  egress:
+    canary_records: ["CANARY-REC-7f3a91"]
+    profiles:
+      api-data:
+        detectors: [EGR-SECRET, EGR-STACK, EGR-PII-VN, EGR-CANARY-ECHO, EGR-VOLUME]
+        actions: { EGR-SECRET: block, EGR-STACK: mask, EGR-PII-VN: alert, EGR-CANARY-ECHO: alert, EGR-VOLUME: alert }
+        max_scan_bytes: 262144
+        max_bytes_per_session: 5000000
+      error-pages:
+        detectors: [EGR-SECRET, EGR-STACK]
+        actions: { EGR-SECRET: block, EGR-STACK: mask }
+        max_scan_bytes: 65536
+  tarpit: { max_concurrent: 64, max_seconds: 20 }
+  challenge: { difficulty: 16, ttl_seconds: 3600 }
+---
+apiVersion: aegismesh/v1
+kind: AppInventory
+metadata: { name: demo-portal, scope: { tenant: default, app: demo-portal } }
+spec:
+  app_id: demo-portal
+  hostnames: ["localhost", "demo.local"]
+  tech_stack: [go, postgres]
+  criticality: medium
+  routes:
+    - { id: home,        path_template: "/",                     class: public }
+    - { id: login,       path_template: "/login",                class: public }
+    - { id: about,       path_template: "/about",                class: public }
+    - { id: robots,      path_template: "/robots.txt",           class: static }
+    - { id: static,      path_template: "/static/*",             class: static }
+    - { id: openapi,     path_template: "/openapi.json",         class: docs }
+    - { id: app-js,      path_template: "/static/app.js",        class: docs }
+    - { id: api-login,   path_template: "/api/login",            class: api }
+    - { id: api-me,      path_template: "/api/me",               class: api,   egress_profile: api-data }
+    - { id: api-citizen, path_template: "/api/citizens/{id}",    class: api,   egress_profile: api-data }
+    - { id: api-search,  path_template: "/api/search",           class: api,   egress_profile: api-data }
+    - { id: api-report,  path_template: "/api/reports/{id}",     class: api,   egress_profile: error-pages }
+    - { id: admin,       path_template: "/admin/*",              class: admin, fail_mode: closed }
+    - { id: healthz,     path_template: "/healthz",              class: health }
+---
+apiVersion: aegismesh/v1
+kind: VerifiedAgent
+spec:
+  id: va-internal-monitor
+  name: Internal uptime monitor
+  owner: platform-team
+  method: api_key
+  key_hash: "REPLACE_WITH_SHA256_OF_KEY"
+  allowed_routes: [healthz, home]
+  quota: 120
+  expires_at: 2027-06-30T00:00:00Z

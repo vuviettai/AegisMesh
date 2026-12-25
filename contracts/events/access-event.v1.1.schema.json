@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aegismesh.local/contracts/events/access-event.v1.1.json",
+  "title": "AccessEvent v1.1 (emitted after the response, §4.4)",
+  "type": "object",
+  "required": ["schema_version", "event_id", "request_id", "timestamp", "gateway_id", "app_id", "route_matched", "method", "status", "decision", "waf_rule_ids", "sampling_rate"],
+  "properties": {
+    "schema_version": { "const": "v1.1" },
+    "event_id": { "type": "string" },
+    "request_id": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "gateway_id": { "type": "string" },
+    "app_id": { "type": "string" },
+    "route_id": { "type": "string" },
+    "route_matched": { "type": "boolean" },
+    "route_class": { "type": "string" },
+    "path_norm_hash": { "type": "string" },
+    "path_class": { "enum": ["api", "static", "page", "admin", "health", "docs", "sensitive_probe", "honeytoken", "unknown"] },
+    "path_template": { "type": "string" },
+    "resource_id": { "type": "string" },
+    "method": { "type": "string" },
+    "status": { "type": "integer" },
+    "bytes_out": { "type": "integer" },
+    "latency_ms": { "type": "number" },
+    "upstream_latency_ms": { "type": "number" },
+    "client": {
+      "type": "object",
+      "description": "Pseudonymous only: no raw IP ever leaves the node.",
+      "properties": {
+        "ip_pseudo": { "type": "string" }, "subnet_pseudo": { "type": "string" }, "asn": { "type": "integer" }, "geo": { "type": "string" },
+        "tls_fp": { "type": "string" }, "http_fp": { "type": "string" }, "fp_combo": { "type": "string" }, "ua_hash": { "type": "string" },
+        "ua_family": { "enum": ["browser", "library", "scanner", "headless", "crawler", "empty", "other"] }, "verified_agent_id": { "type": "string" }
+      },
+      "not": { "required": ["ip"] }
+    },
+    "identity": { "type": "object", "properties": { "subject_hash": { "type": "string" }, "session_hash": { "type": "string" }, "api_key_id": { "type": "string" } } },
+    "decision": { "$ref": "#/$defs/decision" },
+    "intended_decision": { "$ref": "#/$defs/decision" },
+    "mode": { "enum": ["observe", "shadow", "enforce"] },
+    "reason_code": { "type": "string" },
+    "rule_id": { "type": "string" },
+    "waf_rule_ids": { "type": "array", "items": { "type": "string" } },
+    "waf_anomaly_score": { "type": "integer" },
+    "local_signals": { "type": "array", "items": { "type": "string" } },
+    "signals": { "type": "array", "items": { "type": "string" } },
+    "risk_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "authenticated": { "type": "boolean" },
+    "egress_findings": { "type": "array", "items": { "$ref": "#/$defs/egressFinding" } },
+    "sampling_rate": { "type": "number" },
+    "policy_version": { "type": "string" },
+    "lab_label": { "type": "string", "description": "Attack Lab ground truth; only honored by gateways in lab_mode." }
+  },
+  "$defs": {
+    "decision": { "enum": ["ALLOW", "DENY", "RATE_LIMIT", "CHALLENGE", "LOG_ONLY", "TARPIT", "DECEIVE"] },
+    "egressFinding": {
+      "type": "object", "required": ["finding_type", "detector_id", "count", "action"],
+      "properties": {
+        "finding_type": { "enum": ["secret", "pii", "stack_trace", "volume", "canary_echo"] },
+        "detector_id": { "type": "string" }, "count": { "type": "integer" },
+        "action": { "enum": ["mask", "block", "alert"] }, "sample_hash": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# AegisMesh Lite profile (§11.3): one node, all three adapters in front of the
+# demo app. NOT YET RUN: validated on bare metal via tests/integration/run-lite.sh.
+#   docker compose -f deploy/compose/docker-compose.yml up --build
+# Gateways: Caddy :8081, Nginx :8082, Envoy :8083, control plane :8480.
+x-aegis-env: &aegis-env
+  AEGIS_CONTROL_PLANE: http://control-plane:8480
+  AEGIS_GATEWAY_TOKEN: ${AEGIS_GATEWAY_TOKEN:?set AEGIS_GATEWAY_TOKEN}
+  AEGIS_PUBLIC_KEYS: ${AEGIS_PUBLIC_KEY:?set AEGIS_PUBLIC_KEY (from control-plane logs or /api/v1/keys)}
+  AEGIS_DEFAULT_APP: demo-portal
+
+services:
+  control-plane:
+    build: { context: ../.., dockerfile: deploy/compose/Dockerfile }
+    command: ["control-plane", "-listen", ":8480", "-data", "/data", "-bootstrap", "/etc/aegismesh/policies/recon-baseline.yaml"]
+    environment:
+      AEGIS_ADMIN_TOKENS: ${AEGIS_ADMIN_TOKENS:?set AEGIS_ADMIN_TOKENS (actor:token,...)}
+      AEGIS_GATEWAY_TOKEN: ${AEGIS_GATEWAY_TOKEN}
+      AEGIS_SIGNING_KEY_FILE: /keys/policy-signing.key
+    volumes: [cp-data:/data, ./keys:/keys]
+    ports: ["8480:8480"]
+    read_only: true
+
+  demoapp:
+    build: { context: ../.., dockerfile: deploy/compose/Dockerfile }
+    command: ["demoapp", "-listen", "0.0.0.0:9000"]
+
+  caddy:
+    build: { context: ../.., dockerfile: deploy/compose/Dockerfile }
+    command: ["aegis-caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    environment:
+      AEGIS_CONTROL_PLANE: http://control-plane:8480
+      AEGIS_GATEWAY_TOKEN: ${AEGIS_GATEWAY_TOKEN}
+      AEGIS_PUBLIC_KEY: ${AEGIS_PUBLIC_KEY}
+      AEGIS_UPSTREAM: demoapp:9000
+      AEGIS_CACHE_FILE: /tmp/snapshot.json
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
+    ports: ["8081:8081"]
+    depends_on: [control-plane, demoapp]
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ../../adapters/nginx/aegismesh.conf:/etc/nginx/aegismesh.conf:ro
+      - ../../adapters/nginx/aegismesh-server.conf:/etc/nginx/aegismesh-server.conf:ro
+      - ../../adapters/nginx/aegismesh-location.conf:/etc/nginx/aegismesh-location.conf:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports: ["8082:8082"]
+    depends_on: [demoapp]
+  nginx-decision:           # sidecar sharing nginx's network namespace (127.0.0.1:9192)
+    build: { context: ../.., dockerfile: deploy/compose/Dockerfile }
+    command: ["decision-service", "-http", "127.0.0.1:9192", "-grpc", "127.0.0.1:9191", "-syslog", "127.0.0.1:5140"]
+    environment: { <<: *aegis-env, AEGIS_GATEWAY_ID: gw-nginx-1, AEGIS_ADAPTER_TYPE: nginx }
+    network_mode: service:nginx
+
+  envoy:
+    image: envoyproxy/envoy:v1.40-latest
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--log-level", "warn"]
+    volumes: [./envoy.yaml:/etc/envoy/envoy.yaml:ro]
+    ports: ["8083:8083"]
+    depends_on: [demoapp]
+  envoy-decision:
+    build: { context: ../.., dockerfile: deploy/compose/Dockerfile }
+    command: ["decision-service", "-http", "127.0.0.1:9192", "-grpc", "127.0.0.1:9191", "-syslog", ""]
+    environment: { <<: *aegis-env, AEGIS_GATEWAY_ID: gw-envoy-1, AEGIS_ADAPTER_TYPE: envoy }
+    network_mode: service:envoy
+
+volumes:
+  cp-data: {}

@@ -1,0 +1,71 @@
+// AegisMesh adapter <-> decision service contract v1.1 (architecture §4.4).
+// Envoy uses the standard envoy.service.auth.v3.Authorization (ext_authz)
+// instead; this service is for custom adapters that want a typed RPC.
+syntax = "proto3";
+package aegismesh.v1;
+option go_package = "aegismesh.local/aegismesh/gen/aegismesh/v1;aegismeshv1";
+
+enum Decision {
+  DECISION_UNSPECIFIED = 0;
+  ALLOW = 1;
+  DENY = 2;
+  RATE_LIMIT = 3;
+  CHALLENGE = 4;
+  LOG_ONLY = 5;
+  TARPIT = 6;
+  DECEIVE = 7;
+}
+
+message Client {
+  string ip = 1;                 // node-local only; never forwarded off-node
+  int32 asn = 2;
+  string geo = 3;
+  string user_agent_hash = 4;
+  string tls_fp = 5;
+  string http_fp = 6;
+  string verified_agent_id = 7;
+}
+
+message Request {
+  string method = 1;
+  string path = 2;               // raw path, node-local
+  string query = 3;
+  string content_type = 4;
+  int64 body_size = 5;
+  map<string, string> selected_headers = 6;
+  string http_version = 7;
+  bytes body_prefix = 8;         // optional, bounded, for WAF/canary scanning
+}
+
+message DecisionRequest {
+  string schema_version = 1;     // "v1.1"
+  string request_id = 2;
+  string gateway_id = 3;
+  string app_id = 4;
+  Client client = 5;
+  Request request = 6;
+  string remote_addr = 7;
+}
+
+message DecisionResponse {
+  Decision decision = 1;
+  string reason_code = 2;        // internal only
+  string policy_version = 3;
+  int32 ttl_seconds = 4;
+  string route_id = 5;
+  bool route_matched = 6;
+  string path_class = 7;
+  Decision intended_decision = 8;
+  string mode = 9;               // observe | shadow | enforce
+  int32 risk_score = 10;
+  repeated string signals = 11;
+  string fail_mode = 12;
+  int32 tarpit_delay_ms = 13;
+  string deception_bundle = 14;
+  int32 rate_limit_requests = 15;
+  int32 rate_limit_window_seconds = 16;
+}
+
+service DecisionService {
+  rpc Decide(DecisionRequest) returns (DecisionResponse);
+}

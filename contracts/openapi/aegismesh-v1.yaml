@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: AegisMesh Control Plane API
+  version: 1.1.0
+  description: |
+    Management and gateway API (architecture §13). Two bearer-token audiences:
+    gateways (snapshot, feed, heartbeat, events, decisions, canary callback)
+    and administrators (everything else). mTLS replaces gateway tokens on K8s.
+servers: [{ url: http://127.0.0.1:8480 }]
+security: [{ bearer: [] }]
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    Error: { type: object, properties: { error: { type: string } } }
+    FeedEntry: { $ref: "../events/feed-batch.v1.1.schema.json#/properties/entries/items" }
+    AccessEvent: { $ref: "../events/access-event.v1.1.schema.json" }
+    Action:
+      type: object
+      required: [action_type, target, ttl]
+      properties:
+        action_type: { enum: [block, tarpit, deceive, rate_limit, challenge] }
+        target: { type: string, description: "entity key, e.g. ip:<pseudo>, fp:<combo>, subnet:<pseudo>" }
+        ttl: { type: integer, maximum: 604800 }
+        reason: { type: string }
+        tier: { enum: [T1, T2], readOnly: true }
+        status: { enum: [proposed, approved, executed, rolled_back, rejected], readOnly: true }
+        approvals: { type: array, items: { type: string }, readOnly: true }
+paths:
+  /api/v1/keys:
+    get: { summary: Policy signing public keys, security: [], responses: { "200": { description: keys } } }
+  /api/v1/gateways/{id}/policy-snapshot:
+    get:
+      summary: Signed policy snapshot (ETag = snapshot version)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Snapshot }, "304": { description: unchanged }, "404": { description: no published policy } }
+  /api/v1/gateways/{id}/decision-feed:
+    get:
+      summary: Decision feed stream (Server-Sent Events, each data line = signed FeedBatch)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: since, in: query, schema: { type: integer } }
+      responses: { "200": { description: text/event-stream } }
+  /api/v1/gateways/{id}/heartbeat:
+    post: { summary: Gateway heartbeat with policy/feed versions and counters, responses: { "200": { description: ok } } }
+  /api/v1/events:
+    post:
+      summary: Ingest AccessEvents (batch)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { events: { type: array, items: { $ref: "#/components/schemas/AccessEvent" } } } } } } }
+      responses: { "202": { description: accepted/rejected counts } }
+    get:
+      summary: Query events (admin)
+      parameters:
+        - { name: minutes, in: query, schema: { type: integer } }
+        - { name: ip_pseudo, in: query, schema: { type: string } }
+        - { name: fp_combo, in: query, schema: { type: string } }
+        - { name: decision, in: query, schema: { type: string } }
+        - { name: lab_label, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses: { "200": { description: items } }
+  /api/v1/decisions:
+    post: { summary: Centralized decision path (fallback; node-local is primary), responses: { "200": { description: DecisionResponse } } }
+  /api/v1/gateways:
+    get: { summary: Registered gateways, responses: { "200": { description: items } } }
+  /api/v1/policies:
+    get: { summary: List policies, responses: { "200": { description: items } } }
+    post:
+      summary: Create draft from a YAML bundle (SecurityPolicy + AppInventory + VerifiedAgent)
+      requestBody: { content: { application/yaml: { schema: { type: string } }, application/json: { schema: { type: object, properties: { document: { type: string } } } } } }
+      responses: { "201": { description: draft created }, "400": { description: invalid } }
+  /api/v1/policies/{id}:
+    get: { summary: Policy detail, responses: { "200": { description: policy } } }
+  /api/v1/policies/{id}/validate:
+    post: { summary: Compile CEL + guard-rails, responses: { "200": { description: "{valid, errors[]}" } } }
+  /api/v1/policies/{id}/backtest:
+    post:
+      summary: Replay recorded events through the candidate rules
+      parameters: [{ name: hours, in: query, schema: { type: integer, default: 24 } }]
+      responses: { "200": { description: BacktestReport } }
+  /api/v1/policies/{id}/publish:
+    post:
+      summary: "Sign and publish (T2: backtest required; publisher != author)"
+      responses: { "200": { description: published }, "403": { description: two-person rule }, "412": { description: backtest missing }, "422": { description: validation failed } }
+  /api/v1/policies/{id}/rollback:
+    post: { summary: Republish a previously published policy, responses: { "200": { description: rolled back } } }
+  /api/v1/entity-decisions:
+    get: { summary: Live entity decisions, parameters: [{ name: entity_key, in: query, schema: { type: string } }], responses: { "200": { description: items } } }
+    post: { summary: Manual T1 decision (tier/TTL checked), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/FeedEntry" } } } }, responses: { "201": { description: issued }, "422": { description: rejected by tier/TTL/quota } } }
+  /api/v1/entity-decisions/{id}:
+    delete: { summary: Revoke (false-positive unblock), responses: { "200": { description: revoke entry } } }
+  /api/v1/feed/status:
+    get: { summary: Feed seq, quota breaker state, active entries, responses: { "200": { description: status } } }
+  /api/v1/feed/reset:
+    post: { summary: Reset the quota breaker after investigation, responses: { "200": { description: reset } } }
+  /api/v1/deception/assets:
+    get: { summary: Honeytokens, hidden links, labyrinth, responses: { "200": { description: assets } } }
+  /api/v1/deception/canary-callback:
+    post: { summary: Report a canary token seen elsewhere (opens a critical incident), responses: { "200": { description: "{canary, incident_id}" } } }
+  /api/v1/verified-agents:
+    get: { summary: Verified Agent Registry, responses: { "200": { description: items } } }
+    post: { summary: Register agent (api_key | cidr, expiry <= 1y); rebuilds snapshot, responses: { "200": { description: agent } } }
+  /api/v1/verified-agents/{id}:
+    patch: { summary: Update agent, responses: { "200": { description: agent } } }
+  /api/v1/incidents:
+    get: { summary: Incidents, parameters: [{ name: status, in: query, schema: { type: string } }], responses: { "200": { description: items } } }
+  /api/v1/incidents/{id}:
+    get: { summary: Incident with evidence and actions, responses: { "200": { description: incident } } }
+  /api/v1/incidents/{id}/status:
+    post: { summary: Set status/owner, responses: { "200": { description: ok } } }
+  /api/v1/incidents/{id}/actions/propose:
+    post:
+      summary: Propose an allowlisted action (Idempotency-Key supported)
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Action" } } } }
+      responses: { "201": { description: proposed } }
+  /api/v1/actions:
+    get: { summary: Actions, responses: { "200": { description: items } } }
+  /api/v1/actions/{id}/approve:
+    post: { summary: "Approve (not by proposer; T1 needs 1, T2 needs 2)", responses: { "200": { description: action }, "403": { description: proposer } } }
+  /api/v1/actions/{id}/execute:
+    post: { summary: Issue the decision to the feed (idempotent), responses: { "200": { description: executed }, "409": { description: not approved } } }
+  /api/v1/actions/{id}/rollback:
+    post: { summary: Revoke the issued decision, responses: { "200": { description: rolled back } } }
+  /api/v1/stats/funnel:
+    get: { summary: Decision / path-class funnel, responses: { "200": { description: counts } } }
+  /api/v1/audit:
+    get: { summary: Audit log, responses: { "200": { description: items } } }
